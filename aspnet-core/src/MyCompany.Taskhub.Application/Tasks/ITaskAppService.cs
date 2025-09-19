@@ -3,6 +3,7 @@ using Abp.Application.Services.Dto;
 using MyCompany.Taskhub.Enums;
 using MyCompany.Taskhub.Tasks.Dtos;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace MyCompany.Taskhub.Tasks
@@ -14,7 +15,8 @@ namespace MyCompany.Taskhub.Tasks
         Task<TaskDto> CreateAsync(CreateTaskDto input);
         Task<TaskDto> UpdateAsync(UpdateTaskDto input);
         Task DeleteAsync(Guid id);
-
         Task<TaskDto> ChangeStatusAsync(Guid id, StatusKind status);
+
+        Task<int> Prioritize(List<Guid> ids, int? maxItems = null);
     }
 }

@@ -5,6 +5,7 @@ using Abp.Linq.Extensions;
 using Microsoft.EntityFrameworkCore;
 using MyCompany.Taskhub.Entities.Tasks;
 using MyCompany.Taskhub.Enums;
+using MyCompany.Taskhub.SemanticKernel;
 using MyCompany.Taskhub.Tasks.Dtos;
 using System;
 using System.Collections.Generic;
@@ -17,12 +18,16 @@ namespace MyCompany.Taskhub.Tasks
     public class TaskAppService : ApplicationService, ITaskAppService
     {
 
-        private readonly IRepository<TaskEntity, Guid> _repository;
 
-        public TaskAppService(IRepository<TaskEntity, Guid> repository)
+        public TaskAppService(
+            IRepository<TaskEntity, Guid> repository, TaskPrioritizer prioritizer)
         {
             _repository = repository;
+            _prioritizer = prioritizer;
         }
+
+        private readonly IRepository<TaskEntity, Guid> _repository;
+        private readonly TaskPrioritizer _prioritizer;
 
         public async Task<TaskDto> ChangeStatusAsync(Guid id, StatusKind status)
         {
@@ -83,6 +88,15 @@ namespace MyCompany.Taskhub.Tasks
             await _repository.UpdateAsync(entity);
 
             return ObjectMapper.Map<TaskDto>(entity);
+        }
+
+        public async Task<int> Prioritize(List<Guid> ids, int? maxItems = null)
+        {
+            var applied = await _prioritizer.PrioritizeAndPersistAsync(
+            (ids == null || ids.Count == 0) ? null : ids,
+            maxItems ?? 50);
+
+            return applied;
         }
     }
 }
