@@ -90,12 +90,9 @@ namespace MyCompany.Taskhub.Tasks
             return ObjectMapper.Map<TaskDto>(entity);
         }
 
-        public async Task<int> Prioritize(List<Guid> ids, int? maxItems = null)
+        public async Task<int> Prioritize()
         {
-            var applied = await _prioritizer.PrioritizeAndPersistAsync(
-            (ids == null || ids.Count == 0) ? null : ids,
-            maxItems ?? 50);
-
+            var applied = await _prioritizer.PrioritizeAndPersistAsync();
             return applied;
         }
     }

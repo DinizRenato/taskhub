@@ -17,6 +17,6 @@ namespace MyCompany.Taskhub.Tasks
         Task DeleteAsync(Guid id);
         Task<TaskDto> ChangeStatusAsync(Guid id, StatusKind status);
 
-        Task<int> Prioritize(List<Guid> ids, int? maxItems = null);
+        Task<int> Prioritize();
     }
 }
