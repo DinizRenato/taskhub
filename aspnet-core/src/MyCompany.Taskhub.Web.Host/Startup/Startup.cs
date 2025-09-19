@@ -17,6 +17,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using MyCompany.Taskhub.SemanticKernel;
 
 namespace MyCompany.Taskhub.Web.Host.Startup
 {
@@ -79,6 +80,8 @@ namespace MyCompany.Taskhub.Web.Host.Startup
                     )
                 )
             );
+
+            services.AddSemanticKernel(_appConfiguration);
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
