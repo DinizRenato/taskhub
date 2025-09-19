@@ -1,0 +1,151 @@
+<form class="form-horizontal" autocomplete="off" #createTaskModal="ngForm" (ngSubmit)="save()">
+    <abp-modal-header [title]="'CreateNewTask' | localize" (onCloseClick)="bsModalRef.hide()"></abp-modal-header>
+    <div class="modal-body">
+
+        <div class="form-group row required">
+            <label class="col-md-3 col-form-label" for="title">
+                {{ 'Title' | localize }}
+            </label>
+            <div class="col-md-9">
+                <input type="text" class="form-control" name="title" id="title" required maxlength="180"
+                    [(ngModel)]="task.title" #titleModel="ngModel" #titleEl />
+                <abp-validation-summary [control]="titleModel" [controlEl]="titleEl"></abp-validation-summary>
+            </div>
+        </div>
+
+        <div class="form-group row required">
+            <label class="col-md-3 col-form-label" for="description">
+                {{ 'Description' | localize }}
+            </label>
+            <div class="col-md-9">
+                <textarea class="" name="description" id="description" required maxlength="8000"
+                    [(ngModel)]="task.description" #descriptionModel="ngModel" #descriptionEl>
+                </textarea>
+                <abp-validation-summary [control]="descriptionModel"
+                    [controlEl]="descriptionEl"></abp-validation-summary>
+            </div>
+        </div>
+
+        <div class="form-group row required">
+            <label class="col-md-3 col-form-label" for="acceptanceCriteria">
+                {{ 'AcceptanceCriteria' | localize }}
+            </label>
+            <div class="col-md-9">
+                <textarea class="" name="acceptanceCriteria" id="acceptanceCriteria" required maxlength="4000"
+                    [(ngModel)]="task.acceptanceCriteria" #acceptanceCriteriaModel="ngModel" #acceptanceCriteriaEl>
+                                </textarea>
+                <abp-validation-summary [control]="acceptanceCriteriaModel"
+                    [controlEl]="acceptanceCriteriaEl"></abp-validation-summary>
+            </div>
+        </div>
+
+        <div class="form-group row required">
+            <label class="col-md-3 col-form-label" for="domainContext">
+                {{ 'DomainContext' | localize }}
+            </label>
+            <div class="col-md-9">
+                <textarea class="" name="domainContext" id="domainContext" required maxlength="1000"
+                    [(ngModel)]="task.domainContext" #domainContextModel="ngModel" #domainContextEl>
+                </textarea>
+                <abp-validation-summary [control]="domainContextModel"
+                    [controlEl]="domainContextEl"></abp-validation-summary>
+            </div>
+        </div>
+
+        <!-- Priority -->
+        <div class="form-group row required">
+            <label class="col-md-3 col-form-label" for="priority">
+                {{ 'Priority' | localize }}
+            </label>
+            <div class="col-md-9">
+                <select class="form-control" name="priority" id="priority" required [(ngModel)]="task.priority"
+                    #priorityModel="ngModel" #priorityEl>
+                    <option *ngFor="let p of priorityOptions" [ngValue]="p.id">{{ p.name }}</option>
+                </select>
+                <abp-validation-summary [control]="priorityModel" [controlEl]="priorityEl"></abp-validation-summary>
+            </div>
+        </div>
+
+        <!-- Start Date -->
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label" for="startDate">
+                {{ 'StartDate' | localize }}
+            </label>
+            <div class="col-md-9">
+                <input type="date" class="form-control" id="startDate" name="startDate" [(ngModel)]="ui.startDate"
+                    #startDateModel="ngModel" #startDateEl />
+                <abp-validation-summary [control]="startDateModel" [controlEl]="startDateEl"></abp-validation-summary>
+            </div>
+        </div>
+
+        <!-- Due Date -->
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label" for="startDate">
+                {{ 'DueDate' | localize }}
+            </label>
+            <div class="col-md-9">
+                <input type="date" class="form-control" id="dueDate" name="dueDate" [(ngModel)]="ui.dueDate"
+                    #dueDateModel="ngModel" #dueDateEl />
+                <abp-validation-summary [control]="dueDateModel" [controlEl]="dueDateEl"></abp-validation-summary>
+            </div>
+        </div>
+
+        <!-- Estimate Hours (decimal, ex.: 0.25, 1.5, 8) -->
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label" for="estimateHours">
+                {{ 'EstimateHours' | localize }}
+            </label>
+            <div class="col-md-9">
+                <input type="number" class="form-control" id="estimateHours" name="estimateHours" min="0" step="0.25"
+                    inputmode="decimal" [ngModel]="task.estimateHours" (ngModelChange)="onEstimateHoursChange($event)"
+                    #estimateHoursModel="ngModel" #estimateHoursEl />
+                <abp-validation-summary [control]="estimateHoursModel" [controlEl]="estimateHoursEl">
+                </abp-validation-summary>
+            </div>
+        </div>
+
+        <!-- Story Points (inteiro) -->
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label" for="storyPoints">
+                {{ 'StoryPoints' | localize }}
+            </label>
+            <div class="col-md-9">
+                <input type="number" class="form-control" id="storyPoints" name="storyPoints" min="0" step="1"
+                    inputmode="numeric" [ngModel]="task.storyPoints" (ngModelChange)="onStoryPointsChange($event)"
+                    #storyPointsModel="ngModel" #storyPointsEl />
+                <abp-validation-summary [control]="storyPointsModel" [controlEl]="storyPointsEl">
+                </abp-validation-summary>
+            </div>
+        </div>
+        <!-- Labels (CSV) -->
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label" for="labelsCsv">
+                {{ 'Labels' | localize }}
+            </label>
+            <div class="col-md-9">
+                <input type="text" class="form-control" id="labelsCsv" name="labelsCsv"
+                    placeholder="ex.: export; csv; onboarding" [ngModel]="ui.labelsCsv"
+                    (ngModelChange)="onLabelsCsvChange($event)" #labelsCsvModel="ngModel" #labelsCsvEl />
+                <small class="form-text text-muted">
+                    Separe as etiquetas por ponto e vírgula (;). Vírgula também é aceita e convertida.
+                </small>
+                <abp-validation-summary [control]="labelsCsvModel" [controlEl]="labelsCsvEl">
+                </abp-validation-summary>
+
+                <!-- Preview opcional de tags -->
+                <div class="mt-2" *ngIf="task.labelsCsv">
+                    <span *ngFor="let tag of (task.labelsCsv.split(';') | slice:0)"
+                        class="badge badge-secondary mr-1">{{
+                        tag
+                        }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <abp-modal-footer [cancelDisabled]="saving" [saveDisabled]="!createTaskModal.form.valid || saving"
+        (onCancelClick)="bsModalRef.hide()"></abp-modal-footer>
+
+</form>
