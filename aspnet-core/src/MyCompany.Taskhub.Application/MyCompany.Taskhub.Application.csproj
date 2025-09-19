@@ -12,6 +12,10 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.SemanticKernel" Version="1.65.0" />
+    <PackageReference Include="Microsoft.SemanticKernel.Connectors.OpenAI" Version="1.65.0" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\MyCompany.Taskhub.Core\MyCompany.Taskhub.Core.csproj" />
   </ItemGroup>
 </Project>
