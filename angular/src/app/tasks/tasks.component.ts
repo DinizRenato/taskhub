@@ -1,5 +1,6 @@
 /* eslint-disable prettier/prettier */
-import { AfterViewInit, ChangeDetectorRef, Component, Injector, ViewChild } from "@angular/core";
+import { ViewTaskDialogComponent } from './view-task/view-task-dialog.component';
+import { ChangeDetectorRef, Component, Injector, ViewChild } from "@angular/core";
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { appModuleAnimation } from "../../shared/animations/routerTransition";
 import { PagedListingComponentBase } from 'shared/paged-listing-component-base';
@@ -54,7 +55,14 @@ export class TasksComponent extends PagedListingComponentBase<TaskDto> {
     }
 
     editTask(task: TaskDto): void {
-        this.showCreateOrEditUserDialog(task.id);
+        // this.showCreateOrEditUserDialog(task.id);
+    }
+
+    aiTask(task: TaskDto) {
+        const ref: BsModalRef = this._modalService.show(ViewTaskDialogComponent, {
+            class: 'modal-lg',
+            initialState: { task }
+        });
     }
 
     list(event?: LazyLoadEvent): void {
@@ -70,9 +78,9 @@ export class TasksComponent extends PagedListingComponentBase<TaskDto> {
 
         this._taskService
             .getList(
-      /* status */ undefined,
-      /* priority */ undefined,
-      /* filter */ undefined,
+            /* status */ undefined,
+            /* priority */ undefined,
+            /* filter */ undefined,
                 this.primengTableHelper.getSorting(this.dataTable),
                 this.primengTableHelper.getSkipCount(this.paginator, event),
                 this.primengTableHelper.getMaxResultCount(this.paginator, event)

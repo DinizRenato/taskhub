@@ -1,0 +1,33 @@
+<div class="modal-header">
+    <h5 class="modal-title">
+        {{ 'TaskDetails' | localize }} — {{ task?.title }}
+    </h5>
+    <button type="button" class="close" (click)="bsModalRef.hide()">&times;</button>
+</div>
+
+<div class="modal-body" *ngIf="task">
+    <dl class="row">
+        <dt class="col-sm-3">Priority (AI)</dt>
+        <dd class="col-sm-9">
+            Rank: {{ task.aiPriorityRank || '-' }},
+            Score: {{ task.aiPriorityScore?.toFixed(2) || '-' }}
+        </dd>
+
+        <dt class="col-sm-3">Reason</dt>
+        <dd class="col-sm-9">
+            <pre class="mb-0">{{ task.aiPriorityReason || '-' }}</pre>
+        </dd>
+
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">{{ displayStatus(task.status) | localize }}</dd>
+
+        <dt class="col-sm-3">Due</dt>
+        <dd class="col-sm-9">{{ task.dueDate | date:'dd/MM/yyyy' }}</dd>
+    </dl>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-secondary" (click)="bsModalRef.hide()">
+        {{ 'Close' | localize }}
+    </button>
+</div>
