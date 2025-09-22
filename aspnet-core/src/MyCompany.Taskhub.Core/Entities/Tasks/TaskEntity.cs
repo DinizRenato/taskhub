@@ -31,7 +31,7 @@ namespace MyCompany.Taskhub.Entities.Tasks
 
         // Estado e priorização base
         [Required]
-        public StatusKind Status { get; private set; } = StatusKind.Backlog;
+        public StatusKind Status { get; set; } = StatusKind.Backlog;
 
         [Required]
         public PriorityKind Priority { get; set; } = PriorityKind.Medium;
