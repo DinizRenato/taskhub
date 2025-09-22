@@ -1,37 +1,90 @@
-# Important
+# Taskhub — Demo de Gestão de Tarefas + IA (Semantic Kernel)
 
-Issues of this repository are tracked on https://github.com/aspnetboilerplate/aspnetboilerplate. Please create your issues on https://github.com/aspnetboilerplate/aspnetboilerplate/issues.
+## 1) Pré-requisitos
+- **.NET SDK** 8.x  
+- **Node.js** 18+ e **npm**  
+- **SQL Server** (LocalDB ou instância)  
+- Chave de **OpenAI** *ou* **Azure OpenAI**
 
-# Introduction
+---
 
-This is a template to create **ASP.NET Core MVC / Angular** based startup projects for [ASP.NET Boilerplate](https://aspnetboilerplate.com/Pages/Documents). It has 2 different versions:
+## 2) Como rodar (passo a passo)
 
-1. [ASP.NET Core MVC & jQuery](https://aspnetboilerplate.com/Pages/Documents/Zero/Startup-Template-Core) (server rendered multi-page application).
-2. [ASP.NET Core & Angular](https://aspnetboilerplate.com/Pages/Documents/Zero/Startup-Template-Angular) (single page application).
- 
-User Interface is based on [AdminLTE theme](https://github.com/ColorlibHQ/AdminLTE).
- 
-# Download
+### 2.1 Backend (Web.Host)
 
-Create & download your project from https://aspnetboilerplate.com/Templates
+1) **Configurar banco e IA**  
+   Edite `appsettings.json` (projeto Web.Host):
+   ```json
+   {
+     "ConnectionStrings": {
+       "Default": "Server=(localdb)\MSSQLLocalDB;Database=Taskhub;Trusted_Connection=True;"
+     },
+     "AI": {
+       "Provider": "OpenAI",      // ou "AzureOpenAI"
+       "Model": "gpt-4o-mini"     // ou o deployment do Azure
+     }
+   }
+   ```
+   Defina a **API key** com User Secrets (não vai para o git):
+   ```bash
+   cd src/MyCompany.Taskhub.Web.Host
+   dotnet user-secrets init
+   dotnet user-secrets set "AI:ApiKey" "<SUA_CHAVE_AQUI>"
+   # (Azure) dotnet user-secrets set "AI:Endpoint" "https://<recurso>.openai.azure.com/"
+   # (Azure) dotnet user-secrets set "AI:AzureApiKey" "<SUA_CHAVE_AZURE>"
+   ```
 
-# Screenshots
+2) **Registrar o Semantic Kernel**  
+   Em `Startup.cs` (Web.Host), dentro de `ConfigureServices`:
+   ```csharp
+   using MyCompany.Taskhub.SemanticKernel; // extensão AddSemanticKernel
+   services.AddSemanticKernel(_appConfiguration);
+   ```
 
-#### Sample Dashboard Page
-![](_screenshots/module-zero-core-template-ui-home.png)
+3) **Subir o host**  
+   ```bash
+   dotnet run
+   ```
+   A API sobe com Swagger em `https://localhost:<porta>/swagger`.
 
-#### User Creation Modal
-![](_screenshots/module-zero-core-template-ui-user-create-modal.png)
+### 2.2 Frontend (Angular)
+```bash
+cd angular
+npm install
+npm start
+```
+Acesse `http://localhost:<porta-angular>/` e navegue até **Tasks**.
 
-#### Login Page
+---
 
-![](_screenshots/module-zero-core-template-ui-login.png)
+## 3) Entidade Task (resumo e decisões de design)
 
-# Documentation
+**Campos principais**
+- `Title`, `Description`, `AcceptanceCriteria`: descrição clara + critérios de aceite.  
+- `Priority` (`0..3` = Low/Medium/High/Critical) e `Status` (`0..4` = Backlog/InProgress/Blocked/Done/Canceled).  
+- `StartDate`, `DueDate` (+ derivado `IsOverdue`), `EstimateHours`, `StoryPoints`.  
+- `LabelsCsv`: tags normalizadas com `;` para filtros/agrupamentos.
 
-* [ASP.NET Core MVC & jQuery version.](https://aspnetboilerplate.com/Pages/Documents/Zero/Startup-Template-Core)
-* [ASP.NET Core & Angular  version.](https://aspnetboilerplate.com/Pages/Documents/Zero/Startup-Template-Angular)
+**Campos de IA**
+- `AiPriorityScore` (double), `AiPriorityRank` (int), `AiPriorityReason` (string).
 
-# License
+**Decisões de design**
+- Prioridade/Status numéricos para ordenação simples.  
+- Datas e estimativas ajudam a ponderar **urgência × impacto**.  
+- Persistir `Ai*` permite auditoria e exibição direta no frontend.
 
-[MIT](LICENSE).
+---
+
+## 5) Semantic Kernel (o que é e como usamos)
+
+**O que é**  
+SDK da Microsoft para integrar modelos generativos (OpenAI/Azure OpenAI) em apps .NET, com serviços prontos (chat/completion) e integração nativa com DI.
+
+**Como usamos no Taskhub**
+- Registro via `services.AddSemanticKernel(...)`, lendo `AI:Provider/Model` do `appsettings` e a **API key** de *user-secrets*.  
+- Serviço `TaskPrioritizer`:
+  1. Carrega tasks (lista específica ou N recentes),
+  2. Envia prompt compacto ao `IChatCompletionService`,
+  3. Recebe JSON `{ id, rank, score, reason }` e **persiste** nos campos `Ai*`,
+  4. **Fallback** determinístico quando a IA não está disponível (priorização local por prioridade/status/vencimento).
+- No frontend, um botão **“Prioritize”** aciona o endpoint e a tabela mostra **AI Rank/Score/Reason**.
