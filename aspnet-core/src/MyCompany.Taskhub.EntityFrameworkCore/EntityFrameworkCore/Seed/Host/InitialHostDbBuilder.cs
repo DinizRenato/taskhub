@@ -1,4 +1,6 @@
-﻿namespace MyCompany.Taskhub.EntityFrameworkCore.Seed.Host;
+﻿using MyCompany.Taskhub.Migrations.Seed.Host;
+
+namespace MyCompany.Taskhub.EntityFrameworkCore.Seed.Host;
 
 public class InitialHostDbBuilder
 {
@@ -15,7 +17,7 @@ public class InitialHostDbBuilder
         new DefaultLanguagesCreator(_context).Create();
         new HostRoleAndUserCreator(_context).Create();
         new DefaultSettingsCreator(_context).Create();
-
+        new TaskInitialDataBuilder(_context).Create();
         _context.SaveChanges();
     }
 }
